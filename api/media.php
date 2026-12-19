@@ -23,7 +23,8 @@ try {
                     OR EXISTS (SELECT 1 FROM collections c WHERE c.media_id = m.id AND c.is_published = 1)
                     OR EXISTS (
                         SELECT 1 FROM site_settings s
-                        WHERE s.setting_key = 'brand_logo' AND s.setting_value = CAST(m.id AS CHAR)
+                        WHERE s.setting_key = 'brand_logo'
+                          AND BINARY s.setting_value = BINARY CAST(m.id AS CHAR)
                     )
                 )";
     } else {

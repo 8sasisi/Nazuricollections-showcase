@@ -962,3 +962,13 @@ body.menu-open::before {
     font-size: 0.98rem;
   }
 }
+
+@media (min-width: 1200px) {
+  :root {
+    --container: 1600px;
+  }
+
+  .container-xl {
+    max-width: min(var(--container), calc(100% - clamp(2rem, 5vw, 6rem)));
+  }
+}

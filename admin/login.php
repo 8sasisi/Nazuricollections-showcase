@@ -140,12 +140,12 @@ try {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in | Usimamizi — <?= escape_html($brandName) ?></title>
-  <link rel="stylesheet" href="/assets/css/admin.css">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=20261219f">
   <script src="/assets/js/brand.js" defer></script>
 </head>
 <body class="login-page">
   <main class="login-card">
-    <a class="admin-brand" href="/"><span class="admin-brand-mark" data-brand-initials aria-hidden="true"><?= escape_html($brandInitials) ?></span><?= $brandLogo !== null ? '<img class="admin-brand-logo" data-brand-image src="' . escape_html($brandLogo) . '" alt="' . escape_html($brandName . ' logo') . '" hidden>' : '' ?><span class="admin-brand-name"><?= escape_html($brandName) ?></span> <span class="admin-brand-subtitle">Usimamizi</span></a>
+    <a class="admin-brand login-brand" href="/"><span class="admin-brand-logo-frame"><span class="admin-brand-mark" data-brand-initials aria-hidden="true"><?= escape_html($brandInitials) ?></span><?= $brandLogo !== null ? '<img class="admin-brand-logo" data-brand-image src="' . escape_html($brandLogo) . '" alt="' . escape_html($brandName . ' logo') . '" hidden>' : '' ?></span><span class="admin-brand-copy"><span class="admin-brand-name"><?= escape_html($brandName) ?></span><span class="admin-brand-subtitle">Usimamizi</span></span></a>
     <h1><?= $pendingTwoFactor ? 'Verify your identity' : 'Administrator sign in' ?></h1>
     <p><?= $pendingTwoFactor ? 'Enter your authenticator code or a one-time recovery code. This verification expires in five minutes.' : 'Access is limited to authorized administrators.' ?></p>
     <?php if ($errorMessage !== ''): ?>

@@ -61,7 +61,8 @@ try {
                     EXISTS(SELECT 1 FROM homepage_sections h WHERE h.media_id = m.id)
                     OR EXISTS(SELECT 1 FROM collections c WHERE c.media_id = m.id)
                     OR EXISTS(SELECT 1 FROM site_settings s
-                              WHERE s.setting_key = 'brand_logo' AND s.setting_value = CAST(m.id AS CHAR)) AS assigned
+                              WHERE s.setting_key = 'brand_logo'
+                                AND s.setting_value COLLATE utf8mb4_unicode_ci = CAST(m.id AS CHAR) COLLATE utf8mb4_unicode_ci) AS assigned
                  FROM media m WHERE m.id = :id"
             );
             $lookup->execute(['id' => $id]);
@@ -84,8 +85,10 @@ try {
         "SELECT m.id, m.alt_text, m.mime_type, m.byte_size, m.width, m.height, m.stored_name,
             (SELECT h.section_key FROM homepage_sections h WHERE h.media_id = m.id LIMIT 1) AS section_key,
             (SELECT c.name FROM collections c WHERE c.media_id = m.id LIMIT 1) AS collection_name,
-            (SELECT 'Brand logo' FROM site_settings s
-             WHERE s.setting_key = 'brand_logo' AND s.setting_value = CAST(m.id AS CHAR) LIMIT 1) AS brand_label
+            (SELECT 'Brand logo' COLLATE utf8mb4_unicode_ci FROM site_settings s
+             WHERE s.setting_key = 'brand_logo'
+               AND s.setting_value COLLATE utf8mb4_unicode_ci = CAST(m.id AS CHAR) COLLATE utf8mb4_unicode_ci
+             LIMIT 1) AS brand_label
          FROM media m ORDER BY m.created_at DESC LIMIT 200"
     )->fetchAll();
     $body = $notice !== '' ? '<p class="notice">' . escape_html($notice) . '</p>' : '';

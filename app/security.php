@@ -130,14 +130,12 @@ function admin_page(string $title, string $content): void
     $safeAdminLabel = escape_html($adminLabel);
     $logoUrl = brand_logo_url($brand['logo_id']);
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'
-        . $safeTitle . ' | Usimamizi — ' . $safeBrandName . '</title><link rel="stylesheet" href="/assets/css/admin.css"><script src="/assets/js/brand.js" defer></script><script src="/assets/js/admin.js" defer></script></head><body>';
-    echo '<header class="admin-header"><a href="/admin/dashboard.php" class="admin-brand">'
-        . '<span class="admin-brand-mark" data-brand-initials aria-hidden="true">' . escape_html($brand['initials']) . '</span>'
-        . ($logoUrl !== null ? '<img class="admin-brand-logo" data-brand-image src="' . escape_html($logoUrl) . '" alt="' . $safeBrandName . ' logo" hidden>' : '')
-        . '<span class="admin-brand-name">' . $safeBrandName . '</span><span class="admin-brand-subtitle">Usimamizi</span></a><div class="admin-user">'
-        . $safeAdminLabel . '<form action="/admin/logout.php" method="post">' . csrf_field()
-        . '<button class="button button-quiet" type="submit">Sign out</button></form></div></header>';
-    echo '<div class="admin-shell"><nav class="admin-nav" aria-label="Administration">';
+        . $safeTitle . ' | Usimamizi — ' . $safeBrandName . '</title><link rel="stylesheet" href="/assets/css/admin.css?v=20261219f"><script src="/assets/js/brand.js" defer></script><script src="/assets/js/admin.js" defer></script></head><body>';
+    echo '<aside class="admin-sidebar"><a href="/admin/dashboard.php" class="admin-brand admin-brand-header">'
+        . '<span class="admin-brand-logo-frame"><span class="admin-brand-mark" data-brand-initials aria-hidden="true">' . escape_html($brand['initials']) . '</span>'
+        . ($logoUrl !== null ? '<img class="admin-brand-logo" data-brand-image src="' . escape_html($logoUrl) . '" alt="' . $safeBrandName . ' logo" hidden>' : '') . '</span>'
+        . '<span class="admin-brand-copy"><span class="admin-brand-name">' . $safeBrandName . '</span><span class="admin-brand-subtitle">Usimamizi</span></span></a>';
+    echo '<nav class="admin-nav" aria-label="Administration">';
     $links = [
         'dashboard.view' => ['/admin/dashboard.php', 'Overview'],
         'products.manage' => ['/admin/products.php', 'Products'],
@@ -149,12 +147,18 @@ function admin_page(string $title, string $content): void
         'users.manage' => ['/admin/users.php', 'Administrators'],
         'audit.view' => ['/admin/activity-logs.php', 'Activity logs'],
     ];
+    $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '';
     foreach ($links as $permission => [$url, $label]) {
         if (has_permission($permission)) {
-            echo '<a href="' . escape_html($url) . '">' . escape_html($label) . '</a>';
+            $active = $requestPath === $url;
+            echo '<a href="' . escape_html($url) . '"' . ($active ? ' class="is-active" aria-current="page"' : '') . '>' . escape_html($label) . '</a>';
         }
     }
-    echo '</nav><main class="admin-main"><h1>' . $safeTitle . '</h1>' . $content . '</main></div></body></html>';
+    echo '</nav><div class="admin-sidebar-footer"><div class="admin-user-copy"><span class="admin-user-label">Signed in as</span><strong>' . escape_html($admin['name']) . '</strong></div>'
+        . '<form action="/admin/logout.php" method="post">' . csrf_field()
+        . '<button class="button button-quiet" type="submit"><span aria-hidden="true">↗</span> Sign out</button></form></div></aside>';
+    echo '<div class="admin-workspace"><header class="admin-topbar"><div><span class="admin-breadcrumb">Administration / </span><strong>' . $safeTitle . '</strong></div></header>'
+        . '<main class="admin-main"><div class="admin-page-heading"><div><span class="admin-eyebrow">Management console</span><h1>' . $safeTitle . '</h1></div></div>' . $content . '</main></div></body></html>';
 }
 
 function totp_secret_encrypt(string $secret): string

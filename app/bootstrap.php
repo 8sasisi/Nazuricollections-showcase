@@ -6,14 +6,31 @@ const APP_ROOT = __DIR__ . DIRECTORY_SEPARATOR . '..';
 function load_environment(): void
 {
     $envFile = getenv('APP_CONFIG_FILE');
-    if ($envFile === false || $envFile === '') {
-        return;
-    }
+    $useDefaultConfig = $envFile === false || $envFile === '';
+    $envFile = $useDefaultConfig
+        ? __DIR__ . DIRECTORY_SEPARATOR . 'grant-fashion.env'
+        : $envFile;
     $realFile = realpath($envFile);
     $realRoot = realpath(APP_ROOT);
-    if ($realFile === false || $realRoot === false || !is_file($realFile) || !is_readable($realFile)
-        || str_starts_with(strtolower($realFile), strtolower($realRoot . DIRECTORY_SEPARATOR))) {
-        throw new RuntimeException('The private environment file is missing or is located inside the public project directory.');
+    if ($realFile === false) {
+        if ($useDefaultConfig) {
+            return;
+        }
+        throw new RuntimeException('The configured environment file does not exist or is inaccessible.');
+    }
+    if ($realRoot === false || !is_file($realFile) || !is_readable($realFile)) {
+        throw new RuntimeException('The configured environment file is not a readable file.');
+    }
+
+    $realDefaultConfig = realpath(__DIR__ . DIRECTORY_SEPARATOR . 'grant-fashion.env');
+    $isDefaultConfig = $realDefaultConfig !== false
+        && strcasecmp($realFile, $realDefaultConfig) === 0;
+    $insideProject = str_starts_with(
+        strtolower($realFile),
+        strtolower(rtrim($realRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
+    );
+    if ($insideProject && !$isDefaultConfig) {
+        throw new RuntimeException('Environment files inside the project are only allowed at app/grant-fashion.env.');
     }
 
     foreach (file($realFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {

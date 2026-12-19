@@ -22,7 +22,9 @@ function verify_csrf(): void
 {
     start_app_session();
     $token = $_POST['csrf_token'] ?? '';
-    if (!is_string($token) || !hash_equals((string) ($_SESSION['csrf_token'] ?? ''), $token)) {
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+    if (!is_string($token) || $token === '' || !is_string($sessionToken)
+        || $sessionToken === '' || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
         exit('Your session expired. Please reload the page and try again.');
     }

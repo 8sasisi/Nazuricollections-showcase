@@ -1,0 +1,3 @@
+-- No administrator credentials are stored in migrations.
+-- Create the first account securely with scripts/admin.php after importing
+-- migrations 001 and 002.

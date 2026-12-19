@@ -44,5 +44,9 @@ $assert(brand_initials('Élégant Wear') === 'ÉW', 'Brand initials preserve Uni
 $assert(escape_html('<script>alert("x")</script>') === '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', 'HTML output is escaped');
 $assert(!has_permission('products.manage'), 'Anonymous users receive no permissions');
 $assert(!has_permission('brand.manage'), 'Anonymous users cannot manage brand identity');
+$migration = @file_get_contents(__DIR__ . '/../database/migrations/003_initial_super_admin.sql');
+$assert(is_string($migration)
+    && !preg_match('/php\s+-r|Sammsasisi8|sammsasisi8@gmail\.com/i', $migration),
+    'Super-admin migration contains no embedded credentials or placeholder account');
 
 fwrite(STDOUT, "{$checks} checks passed.\n");

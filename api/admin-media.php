@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/security.php';
-require_admin('products.manage');
+$admin = require_admin();
 
 $imageId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$imageId || $imageId < 1) {
@@ -12,6 +12,16 @@ if (!$imageId || $imageId < 1) {
 
 try {
     $library = ($_GET['source'] ?? '') === 'library';
+    if ($library) {
+        if (!has_permission('media.manage') && !has_permission('brand.manage')
+            && !has_permission('collections.manage')) {
+            http_response_code(403);
+            exit;
+        }
+    } elseif (!has_permission('products.manage')) {
+        http_response_code(403);
+        exit;
+    }
     $stmt = database()->prepare($library
         ? 'SELECT stored_name, mime_type FROM media WHERE id = :id'
         : 'SELECT stored_name, mime_type FROM product_images WHERE id = :id');

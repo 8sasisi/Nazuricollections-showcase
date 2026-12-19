@@ -402,6 +402,42 @@ th {
   margin-top: 1rem;
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 5.25rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: calc(50% + 0.175rem);
+  right: 0.65rem;
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--admin-muted);
+  cursor: pointer;
+  font: 600 0.8rem Arial, sans-serif;
+  transform: translateY(-50%);
+}
+
+.password-toggle:hover {
+  color: var(--admin-ink);
+}
+
+.password-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .login-card > p {
   color: var(--admin-muted);
 }

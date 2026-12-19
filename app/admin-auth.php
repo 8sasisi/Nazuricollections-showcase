@@ -16,6 +16,19 @@ function find_admin_by_email(string $email): ?array
     return $user ?: null;
 }
 
+function find_admin_by_id(int $userId): ?array
+{
+    $stmt = database()->prepare(
+        'SELECT u.id, u.name, u.email, u.password_hash, u.is_active, u.auth_version, u.totp_secret_encrypted,
+                u.totp_enabled, r.slug AS role
+         FROM users u JOIN roles r ON r.id = u.role_id
+         WHERE u.id = :id LIMIT 1'
+    );
+    $stmt->execute(['id' => $userId]);
+    $user = $stmt->fetch();
+    return $user ?: null;
+}
+
 function admin_permissions(int $userId): array
 {
     $stmt = database()->prepare(

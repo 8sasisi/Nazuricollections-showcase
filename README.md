@@ -56,14 +56,14 @@ node --check assets\js\admin.js
    php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
    ```
 
-   Use the generated base64 value for `TOTP_ENCRYPTION_KEY`; it must decode to exactly 32 random bytes. Set `APP_ENV=production` only after HTTPS is enabled. Never put real secrets in a file under the project or commit them.
+   Use the generated base64 value for `TOTP_ENCRYPTION_KEY`; it must decode to exactly 32 random bytes. Set `APP_ENV=production` only after HTTPS is enabled. Never commit real secrets.
 5. Tell Apache where to find that private file in the virtual-host configuration, then restart Apache:
 
    ```apache
    SetEnv APP_CONFIG_FILE "C:/wamp64/private/grant-fashion.env"
    ```
 
-   For command-line setup, set the same `APP_CONFIG_FILE` environment variable in the PowerShell process that runs the commands below. The application rejects a configuration file located inside the project directory.
+   For command-line setup, set the same `APP_CONFIG_FILE` environment variable in the PowerShell process that runs the commands below.
 6. Create the first super administrator from PowerShell. Use a password at least 14 characters long with uppercase, lowercase, and a digit. The prompt below does not echo the password:
 
    ```powershell
@@ -77,6 +77,12 @@ node --check assets\js\admin.js
    Replace the placeholder email and display name with the authorized administrator's details. Do not retain, publish, or reuse the initial password. The script refuses to create the first user with any role other than Super Administrator.
 7. Open the configured virtual host. Public pages use the site at `/`; sign in to Usimamizi at `/admin/login.php`. Manage the public name, tagline, description, and logo under **Brand Identity**. Add verified contact information and genuine product details and photographs in the dashboard. Prices remain hidden on the public site unless an ISO 4217 currency code is also configured.
 8. Enable HTTPS before production and verify Apache headers, `.htaccess` restrictions, uploads, and backups from outside the server. PHP's built-in development server does not enforce `.htaccess` and must not be used to serve the project as a substitute for the protected Apache setup.
+
+## InfinityFree configuration
+
+InfinityFree File Manager may restrict uploads to `htdocs`, preventing use of a configuration file outside the web root. For that hosting setup, place the configuration at `app/grant-fashion.env`. When `APP_CONFIG_FILE` is not set, the application loads that exact file if it exists. This filename is excluded by `.gitignore`, and the root `.htaccess` denies direct HTTP requests for it as well as requests to the `app` directory.
+
+Create `app/grant-fashion.env` using the variable names in `.env.example`, but replace every value with newly issued credentials and a fresh `TOTP_ENCRYPTION_KEY`; never reuse real values found in a template or source file. Do not upload `.env.example` containing real credentials or commit `app/grant-fashion.env`. Keep the root `.htaccess` in place. After upload, request `https://your-domain.example/app/grant-fashion.env` in a browser and confirm the server returns **403 Forbidden** (or another non-success response) without displaying file contents. If it returns the file contents or a successful response, remove the config file immediately and contact hosting support before using the site.
 
 ## Administrator recovery
 
